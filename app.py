@@ -506,8 +506,7 @@ if mode != "Automatic Mode":
                     template="plotly_white",
                     showlegend=False,
                     
-                f"Prediction error: {e}"
-            )
+                f"Prediction error: {e}")
 
 
 # =====================================
