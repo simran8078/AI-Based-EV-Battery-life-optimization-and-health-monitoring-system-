@@ -504,7 +504,7 @@ if mode != "Automatic Mode":
                     yaxis=dict(range=[0, 100]),
                     height=450,
                     template="plotly_white",
-                    showlegend=False
+                    showlegend=False,
                     
                 f"Prediction error: {e}"
             )
