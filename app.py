@@ -505,8 +505,8 @@ if mode != "Automatic Mode":
                     height=450,
                     template="plotly_white",
                     showlegend=False,
-                    
-                f"Prediction error: {e}")
+                    except Exception as e:
+    st.error(f"Prediction error: {e}")
 
 
 # =====================================
