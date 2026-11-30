@@ -16,6 +16,7 @@ st.set_page_config(
 )
 
 st.title("🔋 AI-Based EV Battery Life Optimization")
+
 st.subheader(
     "Battery Health Monitoring and Prediction Using Machine Learning"
 )
@@ -36,6 +37,7 @@ DATA_PATH = "data/EV_Predictive_Maintenance_Dataset_15min.csv"
 def load_data():
     return pd.read_csv(DATA_PATH)
 
+
 if not os.path.exists(DATA_PATH):
     st.error("Dataset not found. Check your data folder.")
     st.stop()
@@ -55,12 +57,11 @@ def load_models():
 
     return soh, rul, failure
 
-try:
 
+try:
     soh_model, rul_model, failure_model = load_models()
 
 except Exception as e:
-
     st.error(f"Model loading error: {e}")
     st.stop()
 
@@ -95,19 +96,14 @@ features = [
     "Route_Roughness"
 ]
 
-# Check that required dataset features exist
-
 missing_features = [
     f for f in features if f not in data.columns
 ]
 
 if missing_features:
-    st.error(
-        f"Dataset is missing these features: {missing_features}"
-    )
+    st.error(f"Dataset missing features: {missing_features}")
     st.stop()
 
-# Dataset-based default values
 
 default_values = (
     data[features]
@@ -119,7 +115,7 @@ default_values = (
 
 
 # =====================================
-# SIDEBAR - INPUT MODE
+# SIDEBAR
 # =====================================
 
 st.sidebar.title("⚙️ Battery Configuration")
@@ -145,22 +141,19 @@ if mode == "Basic Mode":
     st.header("👤 Basic Battery Information")
 
     st.info(
-        "Enter only the battery information you know. "
-        "Other model inputs will be estimated using "
-        "dataset median values."
+        "Enter the battery information you know. "
+        "Other parameters will use dataset median values."
     )
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         soc = st.slider(
             "Battery Charge Level (SoC %)",
             0, 100, 80
         )
 
     with col2:
-
         temperature = st.number_input(
             "Battery Temperature (°C)",
             min_value=-20.0,
@@ -169,17 +162,13 @@ if mode == "Basic Mode":
         )
 
     input_values["SoC"] = soc
-
     input_values["Battery_Temperature"] = temperature
 
-    st.success(
-        "Basic inputs collected successfully!"
-    )
+    st.success("Basic inputs collected successfully!")
 
     st.warning(
-        "Other parameters are estimated from dataset "
-        "median values. Predictions may be less accurate "
-        "than predictions using actual sensor data."
+        "Other parameters use dataset median values. "
+        "Predictions may be less accurate."
     )
 
 
@@ -191,10 +180,7 @@ elif mode == "Advanced Mode":
 
     st.header("⚙️ Advanced Battery Parameters")
 
-    st.info(
-        "Enter the technical parameters for more "
-        "detailed battery analysis."
-    )
+    st.info("Enter technical parameters for detailed analysis.")
 
     col1, col2 = st.columns(2)
 
@@ -203,8 +189,7 @@ elif mode == "Advanced Mode":
         st.subheader("Battery Parameters")
 
         input_values["SoC"] = st.slider(
-            "State of Charge (%)",
-            0, 100, 80
+            "State of Charge (%)", 0, 100, 80
         )
 
         input_values["Battery_Voltage"] = st.number_input(
@@ -336,7 +321,7 @@ elif mode == "Automatic Mode":
 
 
 # =====================================
-# PREDICTION BUTTON
+# PREDICTION
 # =====================================
 
 if mode != "Automatic Mode":
@@ -348,54 +333,41 @@ if mode != "Automatic Mode":
 
         try:
 
-            # Prepare input data
             input_data = pd.DataFrame([input_values])
-
-            # DEBUG: Check SOH model features
-            st.write("SOH Model Features:")
-            st.write(soh_model["features"])
-
-            st.write("SOH Model Type:")
-            st.write(type(soh_model["model"]).__name__)
-
-            # DEBUG: Test different temperatures
-            test_inputs = input_data.copy()
-
-            test_inputs["Battery_Temperature"] = 25
-            prediction1 = soh_model["model"].predict(
-                test_inputs[soh_model["features"]]
-            )[0]
-
-            test_inputs["Battery_Temperature"] = 55
-            prediction2 = soh_model["model"].predict(
-                test_inputs[soh_model["features"]]
-            )[0]
-
-            st.write("Prediction at 25°C:", prediction1)
-            st.write("Prediction at 55°C:", prediction2)
 
             # =================================
             # SOH PREDICTION
             # =================================
+
+            soh_features = soh_model["features"]
+
             soh = soh_model["model"].predict(
-                input_data[soh_model["features"]]
+                input_data[soh_features]
             )[0]
 
             # =================================
             # RUL PREDICTION
             # =================================
 
+            rul_features = rul_model["features"]
+
             rul = rul_model["model"].predict(
-                input_data[rul_model["features"]]
+                input_data[rul_features]
             )[0]
 
             # =================================
             # FAILURE PREDICTION
             # =================================
 
+            failure_features = failure_model["features"]
+
             failure = failure_model["model"].predict(
-                input_data[failure_model["features"]]
+                input_data[failure_features]
             )[0]
+
+            soh = float(soh)
+            rul = float(rul)
+            failure = float(failure)
 
             # =================================
             # DISPLAY RESULTS
@@ -440,15 +412,12 @@ if mode != "Automatic Mode":
             st.subheader("🔋 Battery Health Status")
 
             if soh >= 80:
-
                 st.success("GOOD BATTERY HEALTH")
 
             elif soh >= 60:
-
                 st.warning("MODERATE BATTERY HEALTH")
 
             else:
-
                 st.error("POOR BATTERY HEALTH")
 
             # =================================
@@ -460,23 +429,19 @@ if mode != "Automatic Mode":
             if 0 <= failure <= 1:
 
                 if failure_percent >= 70:
-
                     st.error("High predicted failure risk!")
 
                 elif failure_percent >= 40:
-
                     st.warning("Moderate predicted failure risk.")
 
                 else:
-
                     st.success("Low predicted failure risk.")
 
             else:
 
                 st.info(
-                    "Failure model output is outside the "
-                    "0–1 probability range. Verify the "
-                    "model's training target."
+                    "Failure output is outside the 0–1 "
+                    "probability range. Verify the model."
                 )
 
             # =================================
@@ -489,13 +454,15 @@ if mode != "Automatic Mode":
 
                 fig = go.Figure()
 
-                fig.add_trace(go.Bar(
-                    x=["Battery Health"],
-                    y=[soh],
-                    text=[f"{soh:.2f}%"],
-                    textposition="outside",
-                    name="Predicted SOH"
-                ))
+                fig.add_trace(
+                    go.Bar(
+                        x=["Battery Health"],
+                        y=[soh],
+                        text=[f"{soh:.2f}%"],
+                        textposition="outside",
+                        name="Predicted SOH"
+                    )
+                )
 
                 fig.update_layout(
                     title="Predicted Battery State of Health",
@@ -504,9 +471,60 @@ if mode != "Automatic Mode":
                     yaxis=dict(range=[0, 100]),
                     height=450,
                     template="plotly_white",
-                    showlegend=False,
-                    except Exception as e:
-    st.error(f"Prediction error: {e}")
+                    showlegend=False
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+            else:
+                st.warning("Invalid SOH prediction.")
+
+            # =================================
+            # RUL GRAPH
+            # =================================
+
+            if np.isfinite(rul):
+
+                rul_fig = go.Figure()
+
+                rul_fig.add_trace(
+                    go.Bar(
+                        x=["Remaining Useful Life"],
+                        y=[rul],
+                        text=[f"{rul:.2f}"],
+                        textposition="outside",
+                        name="Predicted RUL"
+                    )
+                )
+
+                rul_fig.update_layout(
+                    title="Remaining Useful Life Prediction",
+                    xaxis_title="Parameter",
+                    yaxis_title="RUL",
+                    height=400,
+                    template="plotly_white",
+                    showlegend=False
+                )
+
+                st.plotly_chart(
+                    rul_fig,
+                    use_container_width=True
+                )
+
+            # =================================
+            # PREDICTION COMPLETE
+            # =================================
+
+            st.success(
+                "Battery health prediction completed successfully!"
+            )
+
+        except Exception as e:
+
+            st.error(f"Prediction error: {e}")
 
 
 # =====================================
