@@ -496,6 +496,7 @@ if mode != "Automatic Mode":
                     textposition="outside",
                     name="Predicted SOH"
                 ))
+                )
 
                 fig.update_layout(
                     title="Predicted Battery State of Health",
