@@ -36,9 +36,9 @@ st.markdown("---")
 
 DATA_PATH = "data/EV_Predictive_Maintenance_Dataset_15min.csv"
 
-SOH_PATH = "models/soh_model.pkl"
-RUL_PATH = "models/rul_model.pkl"
-FAILURE_PATH = "models/failure_model.pkl"
+SOH_PATH = "soh_model.pkl"
+RUL_PATH = "rul_model.pkl"
+FAILURE_PATH = "failure_model.pkl"
 
 
 # ==================================================
