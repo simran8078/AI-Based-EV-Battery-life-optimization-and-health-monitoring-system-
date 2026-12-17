@@ -65,9 +65,9 @@ except Exception as e:
 @st.cache_resource
 def load_models():
 
-    SOH_PATH = "models/soh_model.pkl"
-RUL_PATH = "models/rul_model.pkl"
-FAILURE_PATH = "models/failure_model.pkl"
+    soh = joblib.load(SOH_PATH)
+    rul = joblib.load(RUL_PATH)
+    failure = joblib.load(FAILURE_PATH)
 
     return soh, rul, failure
 
