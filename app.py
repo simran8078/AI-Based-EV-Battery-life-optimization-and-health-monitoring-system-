@@ -44,22 +44,11 @@ FAILURE_PATH = "models/failure_model.pkl"
 # ==================================================
 # 3. DATASET LOADING
 # ==================================================
-
 @st.cache_data
 def load_data():
-    return pd.read_csv(DATA_PATH)
+    url = "https://github.com/simran8078/AI-Based-EV-Battery-life-optimization-and-health-monitoring-system-/releases/download/v1.0/EV_Predictive_Maintenance_Dataset_15min.-.Copy.csv"
 
-
-if not os.path.exists(DATA_PATH):
-    st.error("Dataset not found. Check your data folder.")
-    st.stop()
-
-try:
-    data = load_data()
-
-except Exception as e:
-    st.error(f"Dataset loading error: {e}")
-    st.stop()
+    return pd.read_csv(url)
 
 
 # ==================================================
