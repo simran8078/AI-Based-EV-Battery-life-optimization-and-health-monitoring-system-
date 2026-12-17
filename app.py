@@ -44,16 +44,16 @@ FAILURE_PATH = "failure_model.pkl"
 # ==================================================
 # 3. DATASET LOADING
 # ==================================================
+
 @st.cache_data
 def load_data():
     url = "https://github.com/simran8078/AI-Based-EV-Battery-life-optimization-and-health-monitoring-system-/releases/download/v1.0/EV_Predictive_Maintenance_Dataset_15min.-.Copy.csv"
-
     return pd.read_csv(url)
 
 try:
-    data=Load_data()
+    data = load_data()
 except Exception as e:
-    st.error(f"Dataset loading error:{e}")
+    st.error(f"Dataset loading error: {e}")
     st.stop()
     
 
