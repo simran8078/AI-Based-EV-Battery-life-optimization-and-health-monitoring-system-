@@ -50,6 +50,13 @@ def load_data():
 
     return pd.read_csv(url)
 
+try:
+    data=Load_data()
+except Exception as e:
+    st.error(f"Dataset loading error:{e}")
+    st.stop()
+    
+
 
 # ==================================================
 # 4. LOAD TRAINED ML MODELS
